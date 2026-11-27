@@ -8,6 +8,9 @@ let editModeVoucherNo = null;
 
 const VOUCHER_CONTROLLER = {
     init() {
+        // Guard: init is called by both this file and APP.init(); bind events only once
+        if (this._initialized) return;
+        this._initialized = true;
         this.populateDropdowns();
         this.bindEvents();
         this.resetForm();
@@ -284,6 +287,16 @@ const VOUCHER_CONTROLLER = {
     },
 
     async handleSubmit() {
+        if (this._submitting) return; // prevent double submission
+        this._submitting = true;
+        try {
+            await this._doSubmit();
+        } finally {
+            this._submitting = false;
+        }
+    },
+
+    async _doSubmit() {
         const user = window.APP ? APP.getCurrentUser() : null;
         if (!user) {
             if (window.APP) APP.showToast("Please log in first.", "danger");
