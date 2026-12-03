@@ -147,14 +147,12 @@ const LEDGER_CONTROLLER = {
             const perms = getUserPermissions(user);
 
             // Edit button if PENDING or REJECTED (only for roles with submit permission)
-            if ((rec.status === "PENDING" || rec.status === "REJECTED") && perms.canSubmit) {
-                if (rec.userEmail === user.email || perms.isOwner || perms.isCFO) {
+            if (canUserEditVoucher(user, rec)) {
                     actionButtons += `
                         <button class="btn btn-sm btn-outline-warning ms-1" onclick="LEDGER_CONTROLLER.triggerEdit('${rec.voucherNo}')" title="Edit Voucher">
                             <i class="bi bi-pencil"></i>
                         </button>
                     `;
-                }
             }
 
             // Revert Approval button (Approver privileges only: Owner, CFO, CEO, Madumali)

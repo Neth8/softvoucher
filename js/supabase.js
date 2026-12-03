@@ -242,6 +242,10 @@ async function dbUpdateVoucher(voucherNo, formData, currentUser) {
         throw new Error("Cannot edit! Voucher is already finalized (" + existing.status + ").");
     }
 
+    if (!canUserEditVoucher(currentUser, existing)) {
+        throw new Error("You are not authorized to edit this voucher.");
+    }
+
     const newHidden = {
         ...(existing.hidden_data || {}),
         ...formData,
@@ -265,9 +269,12 @@ async function dbUpdateVoucher(voucherNo, formData, currentUser) {
         .from(CONFIG.TABLES.VOUCHERS)
         .update(updates)
         .eq("voucher_no", voucherNo)
+        .eq("status", existing.status)
         .select();
 
     if (error) throw new Error(error.message);
+
+    if (!data || !data.length) throw new Error("Voucher status changed or update was denied. Refresh and try again.");
 
     await dbLogAction(currentUser.email, "EDIT_RESUBMIT", voucherNo, "Voucher updated & resubmitted");
     return normalizeVoucherRow(data[0]);

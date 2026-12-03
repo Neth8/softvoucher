@@ -244,6 +244,10 @@ const VOUCHER_CONTROLLER = {
 
     async enterEditMode(voucher) {
         if (!voucher) return;
+        if (!canUserEditVoucher(APP.getCurrentUser(), voucher)) {
+            APP.showToast("You are not authorized to edit this voucher.", "warning");
+            return;
+        }
         editModeVoucherNo = voucher.voucherNo;
 
         document.getElementById("formVoucherNo").value = voucher.voucherNo;

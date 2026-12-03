@@ -69,12 +69,14 @@ function getUserPermissions(user) {
             canViewAudit: false,
             canViewAllBills: false,
             isOwner: false,
+            isCFO: false,
             defaultTab: "tab-ledger"
         };
     }
 
     const email = (user.email || "").toLowerCase().trim();
-    const role = (user.role || "User").trim();
+    const rawRole = (user.role || "User").trim();
+    const role = ["Owner", "Admin", "CFO", "CEO", "Auditor", "User"].find(r => r.toLowerCase() === rawRole.toLowerCase()) || rawRole;
 
     let showForm = false;
     let showApprovals = false;
@@ -145,6 +147,7 @@ function getUserPermissions(user) {
         role,
         email,
         isOwner,
+        isCFO: role === "CFO",
         canSubmit: showForm,
         canApprove: showApprovals,
         canViewAudit: showAudit,
@@ -174,3 +177,14 @@ window.getUserPermissions = getUserPermissions;
 window.canUserApprove = canUserApprove;
 window.canUserSubmit = canUserSubmit;
 window.isSystemOwner = isSystemOwner;
+
+// Shared application-level voucher edit policy.
+function canUserEditVoucher(user, voucher) {
+    if (!user || !voucher) return false;
+    const perms = getUserPermissions(user);
+    const status = String(voucher.status || "").toUpperCase();
+    const submitter = String(voucher.userEmail || voucher.user_email || "").trim().toLowerCase();
+    return perms.canSubmit && ["PENDING", "REJECTED"].includes(status) &&
+        (perms.isOwner || perms.isCFO || Boolean(submitter && submitter === perms.email));
+}
+window.canUserEditVoucher = canUserEditVoucher;
